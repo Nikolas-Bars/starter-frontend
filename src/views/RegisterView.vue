@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { ApiError } from '@/api/http'
 import { invitesApi } from '@/api/invites'
 import AppDownloadLink from '@/components/AppDownloadLink.vue'
 import RegisterForm from '@/components/auth/RegisterForm.vue'
@@ -24,8 +25,11 @@ onMounted(async () => {
   }
   try {
     invite.value = await invitesApi.show(code.value)
-  } catch {
-    inviteError.value = t('auth.inviteBroken')
+  } catch (error) {
+    // Только «ссылки нет»: при сбое сети или лимите запросов код из адреса всё равно отправим
+    if (error instanceof ApiError && error.status === 404) {
+      inviteError.value = t('auth.inviteBroken')
+    }
   }
 })
 
@@ -40,7 +44,7 @@ const subtitle = computed(() =>
   <BaseCard :title="t('auth.registerTitle')" :subtitle="subtitle">
     <FormAlert :message="inviteError" />
     <RegisterForm
-      :invite-code="invite?.code ?? null"
+      :invite-code="inviteError === '' ? code : null"
       @success="router.replace({ name: 'chats' })"
     />
     <template #footer>

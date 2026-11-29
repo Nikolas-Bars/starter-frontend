@@ -18,14 +18,15 @@ export interface User {
   avatar_url: string | null
   /** Язык интерфейса (app.supported_locales бэкенда); на него переводятся входящие сообщения */
   locale: string
-  /** Только у текущего пользователя (вход, профиль), у остальных null */
+  /** У текущего пользователя (вход, профиль) и в ответах администратору (AdminUser), у остальных null */
   email: string | null
   email_verified_at: string | null
   created_at: string | null
   /** Гость по ссылке для звонка: email у него технический, показывать его не нужно */
   is_guest: boolean
   /**
-   * Администратор (раздаёт VPN): только у текущего пользователя, у остальных false.
+   * Администратор (VPN, блокировка, сброс паролей): у текущего пользователя и в ответах администратору,
+   * у остальных false.
    * Меняется только в базе бэкенда — ни сайт, ни API этого не умеют
    */
   is_root: boolean
@@ -67,6 +68,8 @@ export interface AppRelease {
   versionName: string
   /** Относительный адрес APK на сайте */
   url: string
+  /** Размер в байтах */
+  size?: number
   notes?: string
 }
 

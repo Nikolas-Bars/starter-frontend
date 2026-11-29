@@ -32,8 +32,12 @@ const search = ref('')
 const results = ref<AdminUser[]>([])
 const searching = ref(false)
 const searchError = ref('')
+/** Сколько всего нашлось (сервер отдаёт первые 20) и по какому запросу — «никого» только после ответа */
+const searchTotal = ref(0)
+const searchedFor = ref('')
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 let searchRequest = 0
+let reloadRequest = 0
 
 const grantedIds = computed(() => new Set(grants.value.map((grant) => grant.user.id)))
 const bannedIds = computed(() => new Set(banned.value.map((user) => user.id)))
@@ -43,9 +47,9 @@ function errorText(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback
 }
 
-/** Администратора (и себя) заблокировать нельзя — сервер тоже не даст */
-function canBan(user: AdminUser): boolean {
-  return !user.is_root && user.id !== auth.user?.id
+/** Администратора (и себя) нельзя заблокировать или сбросить ему пароль — сервер тоже не даст */
+function isProtected(user: AdminUser): boolean {
+  return user.is_root || user.id === auth.user?.id
 }
 
 /** Временный пароль после сброса: показываем один раз, администратор передаёт его человеку */
@@ -85,10 +89,14 @@ function meta(user: AdminUser): string {
   return [user.username && `@${user.username}`, user.email].filter(Boolean).join(' · ')
 }
 
+/** Изменения по разным людям идут параллельно: применяем только самый свежий ответ */
 async function reload(): Promise<void> {
+  const current = ++reloadRequest
   const [nextGrants, nextBanned] = await Promise.all([vpnApi.listAccess(), adminApi.banned()])
-  grants.value = nextGrants
-  banned.value = nextBanned
+  if (current === reloadRequest) {
+    grants.value = nextGrants
+    banned.value = nextBanned
+  }
 }
 
 async function load(): Promise<void> {
@@ -116,9 +124,16 @@ async function change(
   error.value = ''
   try {
     await request()
-    await reload()
   } catch (caught) {
     error.value = errorText(caught, t('admin.changeFailed'))
+    busy.value.delete(user.id)
+    return
+  }
+  try {
+    await reload()
+  } catch (caught) {
+    // Изменение уже сохранено — не пугаем «не удалось», а просим обновить списки
+    error.value = errorText(caught, t('admin.loadFailed'))
   } finally {
     busy.value.delete(user.id)
   }
@@ -152,6 +167,8 @@ async function runSearch(value: string): Promise<void> {
     const page = await adminApi.searchUsers(value)
     if (current === searchRequest) {
       results.value = page.items
+      searchTotal.value = page.meta.total
+      searchedFor.value = value.trim().replace(/^@/, '')
     }
   } catch {
     if (current === searchRequest) {
@@ -186,11 +203,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
       <BaseInput v-model="search" :label="t('admin.searchLabel')" autocomplete="off" />
       <p v-if="searching" class="admin__hint" role="status">{{ t('common.loading') }}</p>
       <FormAlert :message="searchError" />
-      <div v-if="tempPassword" class="admin__temp" role="status" data-test="temp-password">
-        <p class="admin__temp-text">
-          {{ t('admin.tempPasswordFor', { name: tempPassword.name }) }}
-        </p>
-        <p class="admin__temp-password">{{ tempPassword.password }}</p>
+      <div v-if="tempPassword" class="admin__temp" data-test="temp-password">
+        <div role="status">
+          <p class="admin__temp-text">
+            {{ t('admin.tempPasswordFor', { name: tempPassword.name }) }}
+          </p>
+          <p class="admin__temp-password">{{ tempPassword.password }}</p>
+        </div>
         <p class="admin__hint">{{ t('admin.tempPasswordHint') }}</p>
         <div class="admin__actions">
           <BaseButton icon="copy" @click="copyTempPassword()">
@@ -202,10 +221,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         </div>
       </div>
       <p
-        v-if="!searching && !searchError && searchText !== '' && results.length === 0"
+        v-if="!searching && !searchError && searchedFor === searchText && results.length === 0"
         class="admin__hint"
       >
         {{ t('common.nobodyFound') }}
+      </p>
+      <p v-if="searchTotal > results.length && results.length > 0" class="admin__hint">
+        {{ t('admin.moreResults', { shown: results.length, total: searchTotal }) }}
       </p>
       <ul v-if="results.length > 0" class="admin__list" data-test="search-results">
         <li v-for="user in results" :key="user.id" class="admin__row admin__row--wrap">
@@ -229,24 +251,27 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
               variant="ghost"
               :icon="grantedIds.has(user.id) ? 'check' : 'plus'"
               :loading="busy.has(user.id)"
+              :aria-label="`${grantedIds.has(user.id) ? t('admin.vpnRevoke') : t('admin.vpnGrant')}: ${user.name}`"
               data-test="vpn"
               @click="toggleVpn(user)"
             >
               {{ grantedIds.has(user.id) ? t('admin.vpnRevoke') : t('admin.vpnGrant') }}
             </BaseButton>
             <BaseButton
-              v-if="canBan(user)"
+              v-if="!isProtected(user)"
               variant="ghost"
               :disabled="busy.has(user.id)"
+              :aria-label="`${bannedIds.has(user.id) ? t('admin.unban') : t('admin.ban')}: ${user.name}`"
               data-test="ban"
               @click="toggleBan(user)"
             >
               {{ bannedIds.has(user.id) ? t('admin.unban') : t('admin.ban') }}
             </BaseButton>
             <BaseButton
-              v-if="user.id !== auth.user?.id"
+              v-if="!isProtected(user)"
               variant="ghost"
               :disabled="busy.has(user.id)"
+              :aria-label="`${t('admin.resetPassword')}: ${user.name}`"
               data-test="reset-password"
               @click="resetPassword(user)"
             >
