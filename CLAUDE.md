@@ -65,8 +65,12 @@ The product name is in `index.html` `<title>`; icons are `public/favicon.svg` (t
   confirm) and `chat.message_deleted` both go through `applyDeleted`, which also swaps the chat
   preview for `last_message`.
 - Administrator: `user.is_root` (only on the current user; set only by hand in the backend database — no UI
-  or API changes it). Root sees «Доступ к VPN» in the profile → `/vpn-access` (`VpnAccessView`, route
-  `meta.requiresRoot`): who has the app's VPN, grant via @username search, revoke (`api/vpn.ts`).
+  or API changes it). Root sees «Администрирование» in the profile → `/admin` (`AdminView`, route
+  `meta.requiresRoot`; `/vpn-access` redirects): search by nick, email or name including themselves
+  (`adminApi.searchUsers`), grant/revoke the app's VPN (`api/vpn.ts`), ban/unban (`api/admin.ts`; not for
+  root accounts). Admin endpoints return `AdminUser` (email + `is_banned`); root's chat search also matches
+  email and shows it. A banned user's socket is closed with 4401: `App.vue` then calls `auth.expire()`
+  and goes to the login page (not for link guests), where login answers «Аккаунт заблокирован.».
 - Avatars: `ProfileView` uploads/removes via `usersApi.updateAvatar/deleteAvatar` (FormData);
   `BaseAvatar` shows `avatar_url` and falls back to initials.
 - Folders (`useChatFoldersStore`) are private to the user: tabs above the list, the folder menu

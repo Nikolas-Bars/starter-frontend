@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import CallWindow from '@/components/call/CallWindow.vue'
 import IncomingCallModal from '@/components/call/IncomingCallModal.vue'
@@ -18,6 +18,7 @@ const callStore = useCallStore()
 const chatStore = useChatStore()
 const folderStore = useChatFoldersStore()
 const route = useRoute()
+const router = useRouter()
 
 /** Мессенджер занимает всё окно; переключатель темы у него в профиле */
 const fill = computed(() => route.meta.fill === true)
@@ -38,6 +39,19 @@ watch(
     }
   },
   { immediate: true },
+)
+
+// Сокет закрыт как «не авторизован» (например, администратор заблокировал аккаунт) — токен мёртв:
+// выходим и показываем вход, а не оставляем страницу, где ничего не работает
+watch(
+  () => callStore.socketStatus,
+  (status) => {
+    // Гость по ссылке живёт по короткому токену — у его страницы свой сценарий
+    if (status === 'unauthorized' && auth.token !== null && !auth.isGuest) {
+      auth.expire()
+      void router.replace({ name: 'login' })
+    }
+  },
 )
 </script>
 
