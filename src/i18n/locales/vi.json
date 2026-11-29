@@ -193,8 +193,25 @@
     "language": "Ngôn ngữ",
     "languageHint": "Giao diện, tin nhắn đến và phản hồi của máy chủ được dịch sang ngôn ngữ này. Ngôn ngữ dùng chung với ứng dụng.",
     "saved": "Đã lưu",
+    "vpnAccess": "Quyền dùng VPN",
     "toChats": "Về trò chuyện",
     "logout": "Đăng xuất"
+  },
+  "vpnAccess": {
+    "title": "Quyền dùng VPN",
+    "subtitle": "Ai được dùng thẻ VPN trong ứng dụng.",
+    "searchLabel": "Cấp theo tên người dùng",
+    "searchFailed": "Không tìm được người dùng.",
+    "grant": "Cấp",
+    "hasAccess": "Đã có",
+    "grantedTitle": "Đã cấp VPN",
+    "grantedAt": "từ {date}",
+    "empty": "Chưa cấp cho ai.",
+    "revoke": "Thu hồi",
+    "revokeConfirm": "Thu hồi VPN của «{name}»? VPN trong ứng dụng sẽ tắt.",
+    "loadFailed": "Không tải được danh sách.",
+    "changeFailed": "Không thay đổi được quyền.",
+    "toProfile": "Về hồ sơ"
   },
   "calls": {
     "connection": {

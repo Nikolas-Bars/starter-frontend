@@ -193,8 +193,25 @@
     "language": "Язык",
     "languageHint": "На этот язык переводятся интерфейс, входящие сообщения и ответы сервера. Он общий с приложением.",
     "saved": "Сохранено",
+    "vpnAccess": "Доступ к VPN",
     "toChats": "К чатам",
     "logout": "Выйти"
+  },
+  "vpnAccess": {
+    "title": "Доступ к VPN",
+    "subtitle": "Кому в приложении доступна вкладка VPN.",
+    "searchLabel": "Выдать по нику",
+    "searchFailed": "Не удалось найти пользователей.",
+    "grant": "Выдать",
+    "hasAccess": "Уже есть",
+    "grantedTitle": "VPN выдан",
+    "grantedAt": "с {date}",
+    "empty": "Пока никому не выдан.",
+    "revoke": "Забрать",
+    "revokeConfirm": "Забрать VPN у «{name}»? В приложении он отключится.",
+    "loadFailed": "Не удалось загрузить список.",
+    "changeFailed": "Не удалось изменить доступ.",
+    "toProfile": "К профилю"
   },
   "calls": {
     "connection": {
