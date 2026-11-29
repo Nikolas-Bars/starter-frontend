@@ -15,6 +15,8 @@ declare module 'vue-router' {
     allowLinkGuest?: boolean
     /** Страница занимает всю высоту окна (мессенджер), а не карточку по центру */
     fill?: boolean
+    /** Только администратору (`user.is_root`); остальных уводим на главную. Сервер проверяет сам */
+    requiresRoot?: boolean
   }
 }
 
@@ -38,6 +40,12 @@ const router = createRouter({
       name: 'profile',
       component: () => import('@/views/ProfileView.vue'),
       meta: { requiresAuth: true },
+    },
+    {
+      path: '/vpn-access',
+      name: 'vpn-access',
+      component: () => import('@/views/VpnAccessView.vue'),
+      meta: { requiresAuth: true, requiresRoot: true },
     },
     {
       path: '/calls',
@@ -81,6 +89,10 @@ router.beforeEach(async (to) => {
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+  }
+
+  if (to.meta.requiresRoot && auth.user?.is_root !== true) {
+    return { name: 'chats' }
   }
 
   if (to.meta.guestOnly && auth.isAuthenticated) {

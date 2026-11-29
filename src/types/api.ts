@@ -24,6 +24,17 @@ export interface User {
   created_at: string | null
   /** Гость по ссылке для звонка: email у него технический, показывать его не нужно */
   is_guest: boolean
+  /**
+   * Администратор (раздаёт VPN): только у текущего пользователя, у остальных false.
+   * Меняется только в базе бэкенда — ни сайт, ни API этого не умеют
+   */
+  is_root: boolean
+}
+
+/** GET /api/vpn/access — кому выдан VPN (только администратору) */
+export interface VpnAccess {
+  user: User
+  granted_at: string | null
 }
 
 /** PATCH /api/profile */

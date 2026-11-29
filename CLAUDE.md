@@ -64,6 +64,9 @@ The product name is in `index.html` `<title>`; icons are `public/favicon.svg` (t
   «Переслано от …» (`forwarded_from`). `chatStore.deleteMessage()` (own non-call messages, after a
   confirm) and `chat.message_deleted` both go through `applyDeleted`, which also swaps the chat
   preview for `last_message`.
+- Administrator: `user.is_root` (only on the current user; set only by hand in the backend database — no UI
+  or API changes it). Root sees «Доступ к VPN» in the profile → `/vpn-access` (`VpnAccessView`, route
+  `meta.requiresRoot`): who has the app's VPN, grant via @username search, revoke (`api/vpn.ts`).
 - Avatars: `ProfileView` uploads/removes via `usersApi.updateAvatar/deleteAvatar` (FormData);
   `BaseAvatar` shows `avatar_url` and falls back to initials.
 - Folders (`useChatFoldersStore`) are private to the user: tabs above the list, the folder menu
