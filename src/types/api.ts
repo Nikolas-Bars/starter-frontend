@@ -31,9 +31,19 @@ export interface User {
   is_root: boolean
 }
 
+/**
+ * Пользователь глазами администратора (`GET admin/users`, `GET users` у администратора, VPN, бан):
+ * email и is_root есть у всех
+ */
+export interface AdminUser extends User {
+  email: string
+  /** Заблокирован: войти не может, его чаты и файлы целы */
+  is_banned: boolean
+}
+
 /** GET /api/vpn/access — кому выдан VPN (только администратору) */
 export interface VpnAccess {
-  user: User
+  user: AdminUser
   granted_at: string | null
 }
 

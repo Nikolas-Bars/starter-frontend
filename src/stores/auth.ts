@@ -99,5 +99,7 @@ export const useAuthStore = defineStore('auth', () => {
     fetchUser,
     setUser,
     logout,
+    /** Сервер больше не принимает токен (заблокировали, истёк): выходим локально, без запроса */
+    expire: reset,
   }
 })

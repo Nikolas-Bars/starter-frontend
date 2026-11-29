@@ -143,7 +143,12 @@ async function openChat(user: User): Promise<void> {
               />
               <span class="sidebar__user-info">
                 <span class="sidebar__user-name">{{ user.name }}</span>
-                <span v-if="user.username" class="sidebar__user-meta">@{{ user.username }}</span>
+                <span v-if="user.username || user.email" class="sidebar__user-meta">
+                  <!-- email приходит только администратору -->
+                  {{
+                    [user.username && `@${user.username}`, user.email].filter(Boolean).join(' · ')
+                  }}
+                </span>
               </span>
               <span v-if="opening === user.id" class="sidebar__spinner" aria-hidden="true" />
             </button>
