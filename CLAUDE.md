@@ -64,11 +64,18 @@ The product name is in `index.html` `<title>`; icons are `public/favicon.svg` (t
   «Переслано от …» (`forwarded_from`). `chatStore.deleteMessage()` (own non-call messages, after a
   confirm) and `chat.message_deleted` both go through `applyDeleted`, which also swaps the chat
   preview for `last_message`.
+- Invite-only registration: `/register` asks for a pasted invite link, `/invite/:code` (`RegisterView`)
+  checks it (`invitesApi.show`) and shows the inviter; `RegisterForm` sends `invite_code`
+  (`parseInviteCode`). The profile has `InviteLinkCard` (own link, copy/share/rotate) and
+  `ChangePasswordForm` (`PUT profile/password`). `AppDownloadLink` (login/register footers) reads
+  `/downloads/latest.json` (served by Caddy in prod, absent locally → hidden).
 - Administrator: `user.is_root` (only on the current user; set only by hand in the backend database — no UI
   or API changes it). Root sees «Администрирование» in the profile → `/admin` (`AdminView`, route
   `meta.requiresRoot`; `/vpn-access` redirects): search by nick, email or name including themselves
   (`adminApi.searchUsers`), grant/revoke the app's VPN (`api/vpn.ts`), ban/unban (`api/admin.ts`; not for
-  root accounts). Admin endpoints return `AdminUser` (email + `is_banned`); root's chat search also matches
+  root accounts), reset a password (`adminApi.resetPassword` → the temporary password is shown once with a
+  copy button; not for yourself). Admin endpoints return `AdminUser` (email, `is_banned`, `invited_by`);
+  root's chat search also matches
   email and shows it. A banned user's socket is closed with 4401: `App.vue` then calls `auth.expire()`
   and goes to the login page (not for link guests), where login answers «Аккаунт заблокирован.».
 - Avatars: `ProfileView` uploads/removes via `usersApi.updateAvatar/deleteAvatar` (FormData);

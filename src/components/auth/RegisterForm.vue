@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
+
+import { parseInviteCode } from '@/api/invites'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
@@ -8,6 +10,8 @@ import { useFormSubmit } from '@/composables/useFormSubmit'
 import { t } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
+/** Код из ссылки /invite/{code}; без него форма просит вставить ссылку-приглашение */
+const props = defineProps<{ inviteCode?: string | null }>()
 const emit = defineEmits<{ success: [] }>()
 
 const auth = useAuthStore()
@@ -21,8 +25,11 @@ const form = reactive({
   password_confirmation: '',
 })
 
+const inviteInput = ref('')
+
 async function onSubmit(): Promise<void> {
-  if (await submit(() => auth.register(form))) {
+  const inviteCode = props.inviteCode ?? parseInviteCode(inviteInput.value) ?? ''
+  if (await submit(() => auth.register({ ...form, invite_code: inviteCode }))) {
     emit('success')
   }
 }
@@ -31,6 +38,19 @@ async function onSubmit(): Promise<void> {
 <template>
   <form class="auth-form" novalidate @submit.prevent="onSubmit">
     <FormAlert :message="message" />
+
+    <template v-if="!props.inviteCode">
+      <BaseInput
+        v-model="inviteInput"
+        :label="t('auth.inviteLabel')"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+        :error="fieldError('invite_code')"
+      />
+      <p class="auth-form__hint">{{ t('auth.inviteHint') }}</p>
+    </template>
 
     <BaseInput
       v-model="form.name"

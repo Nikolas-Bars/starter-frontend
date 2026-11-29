@@ -41,6 +41,7 @@ describe('auth store', () => {
         email: 'a@b.c',
         password: 'x',
         password_confirmation: 'x',
+        invite_code: 'aB3dE5fG7hJ9',
       })
       .catch((e: unknown) => e)
 

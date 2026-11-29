@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 
+import AppDownloadLink from '@/components/AppDownloadLink.vue'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import { t } from '@/i18n'
@@ -24,8 +25,22 @@ function onSuccess(): void {
   <BaseCard :title="t('auth.loginTitle')" :subtitle="t('auth.loginSubtitle')">
     <LoginForm @success="onSuccess" />
     <template #footer>
-      {{ t('auth.noAccount') }}
-      <RouterLink :to="{ name: 'register' }">{{ t('auth.registerLink') }}</RouterLink>
+      <div class="login__footer">
+        <span>
+          {{ t('auth.noAccount') }}
+          <RouterLink :to="{ name: 'register' }">{{ t('auth.registerLink') }}</RouterLink>
+        </span>
+        <AppDownloadLink />
+      </div>
     </template>
   </BaseCard>
 </template>
+
+<style scoped>
+.login__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+</style>
