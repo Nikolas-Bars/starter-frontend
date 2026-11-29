@@ -169,9 +169,9 @@ async function logout(): Promise<void> {
       <p v-if="saved" class="profile__saved" role="status">{{ t('profile.saved') }}</p>
       <BaseButton type="submit" :loading="loading">{{ t('common.save') }}</BaseButton>
     </form>
-    <RouterLink v-if="auth.user?.is_root" :to="{ name: 'vpn-access' }" class="profile__admin">
-      <BaseIcon name="globe" />
-      {{ t('profile.vpnAccess') }}
+    <RouterLink v-if="auth.user?.is_root" :to="{ name: 'admin' }" class="profile__admin">
+      <BaseIcon name="sliders" />
+      {{ t('profile.admin') }}
     </RouterLink>
 
     <template #footer>

@@ -17,7 +17,7 @@ function mountProfile() {
     routes: [
       { path: '/', name: 'chats', component: { template: '<div />' } },
       { path: '/login', name: 'login', component: { template: '<div />' } },
-      { path: '/vpn-access', name: 'vpn-access', component: { template: '<div />' } },
+      { path: '/admin', name: 'admin', component: { template: '<div />' } },
     ],
   })
   return mount(ProfileView, { global: { plugins: [router] } })
@@ -72,11 +72,11 @@ describe('ProfileView: администратор', () => {
     setLocale('ru')
   })
 
-  it('ссылка «Доступ к VPN» видна только администратору', () => {
+  it('ссылка «Администрирование» видна только администратору', () => {
     useAuthStore().setUser({ ...user })
-    expect(mountProfile().find('a[href="/vpn-access"]').exists()).toBe(false)
+    expect(mountProfile().find('a[href="/admin"]').exists()).toBe(false)
 
     useAuthStore().setUser({ ...user, is_root: true })
-    expect(mountProfile().find('a[href="/vpn-access"]').text()).toBe('Доступ к VPN')
+    expect(mountProfile().find('a[href="/admin"]').text()).toBe('Администрирование')
   })
 })

@@ -42,11 +42,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
-      path: '/vpn-access',
-      name: 'vpn-access',
-      component: () => import('@/views/VpnAccessView.vue'),
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/views/AdminView.vue'),
       meta: { requiresAuth: true, requiresRoot: true },
     },
+    { path: '/vpn-access', redirect: '/admin' },
     {
       path: '/calls',
       name: 'calls',
