@@ -17,6 +17,7 @@ function mountProfile() {
     routes: [
       { path: '/', name: 'chats', component: { template: '<div />' } },
       { path: '/login', name: 'login', component: { template: '<div />' } },
+      { path: '/vpn-access', name: 'vpn-access', component: { template: '<div />' } },
     ],
   })
   return mount(ProfileView, { global: { plugins: [router] } })
@@ -62,5 +63,20 @@ describe('ProfileView: язык', () => {
 
     expect(locale.value).toBe('ru')
     expect(wrapper.find('[role="alert"]').text()).toBe('Ошибка сервера.')
+  })
+})
+
+describe('ProfileView: администратор', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    setLocale('ru')
+  })
+
+  it('ссылка «Доступ к VPN» видна только администратору', () => {
+    useAuthStore().setUser({ ...user })
+    expect(mountProfile().find('a[href="/vpn-access"]').exists()).toBe(false)
+
+    useAuthStore().setUser({ ...user, is_root: true })
+    expect(mountProfile().find('a[href="/vpn-access"]').text()).toBe('Доступ к VPN')
   })
 })

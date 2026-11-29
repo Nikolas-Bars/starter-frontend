@@ -46,6 +46,7 @@ const me: User = {
   email_verified_at: null,
   created_at: null,
   is_guest: false,
+  is_root: false,
 }
 
 function lastMessage(chatId: number, id: number): ChatMessage {

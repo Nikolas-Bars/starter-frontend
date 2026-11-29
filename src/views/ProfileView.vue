@@ -169,6 +169,10 @@ async function logout(): Promise<void> {
       <p v-if="saved" class="profile__saved" role="status">{{ t('profile.saved') }}</p>
       <BaseButton type="submit" :loading="loading">{{ t('common.save') }}</BaseButton>
     </form>
+    <RouterLink v-if="auth.user?.is_root" :to="{ name: 'vpn-access' }" class="profile__admin">
+      <BaseIcon name="globe" />
+      {{ t('profile.vpnAccess') }}
+    </RouterLink>
 
     <template #footer>
       <div class="profile__footer">
@@ -274,6 +278,23 @@ async function logout(): Promise<void> {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.profile__admin {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.profile__admin:hover {
+  text-decoration: underline;
 }
 
 .profile__back {

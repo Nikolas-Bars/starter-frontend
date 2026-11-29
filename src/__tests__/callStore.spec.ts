@@ -157,6 +157,7 @@ const me: User = {
   email_verified_at: null,
   created_at: null,
   is_guest: false,
+  is_root: false,
 }
 const bob: User = { ...me, id: 2, name: 'Мария', email: 'maria@example.com' }
 
