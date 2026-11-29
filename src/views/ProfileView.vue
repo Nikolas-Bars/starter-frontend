@@ -4,6 +4,8 @@ import { RouterLink, useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/http'
 import { usersApi } from '@/api/users'
+import ChangePasswordForm from '@/components/profile/ChangePasswordForm.vue'
+import InviteLinkCard from '@/components/profile/InviteLinkCard.vue'
 import BaseAvatar from '@/components/ui/BaseAvatar.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -169,6 +171,10 @@ async function logout(): Promise<void> {
       <p v-if="saved" class="profile__saved" role="status">{{ t('profile.saved') }}</p>
       <BaseButton type="submit" :loading="loading">{{ t('common.save') }}</BaseButton>
     </form>
+    <div class="profile__cards">
+      <InviteLinkCard />
+      <ChangePasswordForm />
+    </div>
     <RouterLink v-if="auth.user?.is_root" :to="{ name: 'admin' }" class="profile__admin">
       <BaseIcon name="sliders" />
       {{ t('profile.admin') }}
@@ -278,6 +284,13 @@ async function logout(): Promise<void> {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.profile__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
 
 .profile__admin {

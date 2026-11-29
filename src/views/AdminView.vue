@@ -48,6 +48,39 @@ function canBan(user: AdminUser): boolean {
   return !user.is_root && user.id !== auth.user?.id
 }
 
+/** Временный пароль после сброса: показываем один раз, администратор передаёт его человеку */
+const tempPassword = ref<{ name: string; password: string } | null>(null)
+const tempCopied = ref(false)
+
+async function resetPassword(user: AdminUser): Promise<void> {
+  if (busy.value.has(user.id) || !window.confirm(t('admin.resetConfirm', { name: user.name }))) {
+    return
+  }
+  busy.value.add(user.id)
+  error.value = ''
+  try {
+    const result = await adminApi.resetPassword(user.id)
+    tempPassword.value = { name: user.name, password: result.password }
+    tempCopied.value = false
+  } catch (caught) {
+    error.value = errorText(caught, t('admin.changeFailed'))
+  } finally {
+    busy.value.delete(user.id)
+  }
+}
+
+async function copyTempPassword(): Promise<void> {
+  if (tempPassword.value === null) {
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(tempPassword.value.password)
+    tempCopied.value = true
+  } catch {
+    error.value = t('admin.copyFailed')
+  }
+}
+
 function meta(user: AdminUser): string {
   return [user.username && `@${user.username}`, user.email].filter(Boolean).join(' · ')
 }
@@ -153,6 +186,21 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
       <BaseInput v-model="search" :label="t('admin.searchLabel')" autocomplete="off" />
       <p v-if="searching" class="admin__hint" role="status">{{ t('common.loading') }}</p>
       <FormAlert :message="searchError" />
+      <div v-if="tempPassword" class="admin__temp" role="status" data-test="temp-password">
+        <p class="admin__temp-text">
+          {{ t('admin.tempPasswordFor', { name: tempPassword.name }) }}
+        </p>
+        <p class="admin__temp-password">{{ tempPassword.password }}</p>
+        <p class="admin__hint">{{ t('admin.tempPasswordHint') }}</p>
+        <div class="admin__actions">
+          <BaseButton icon="copy" @click="copyTempPassword()">
+            {{ tempCopied ? t('admin.copied') : t('admin.copy') }}
+          </BaseButton>
+          <BaseButton variant="ghost" @click="tempPassword = null">{{
+            t('common.hide')
+          }}</BaseButton>
+        </div>
+      </div>
       <p
         v-if="!searching && !searchError && searchText !== '' && results.length === 0"
         class="admin__hint"
@@ -172,6 +220,9 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
               </span>
             </span>
             <span class="admin__meta">{{ meta(user) }}</span>
+            <span v-if="user.invited_by" class="admin__meta">
+              {{ t('admin.invitedBy', { name: user.invited_by.name }) }}
+            </span>
           </div>
           <div class="admin__actions">
             <BaseButton
@@ -191,6 +242,15 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
               @click="toggleBan(user)"
             >
               {{ bannedIds.has(user.id) ? t('admin.unban') : t('admin.ban') }}
+            </BaseButton>
+            <BaseButton
+              v-if="user.id !== auth.user?.id"
+              variant="ghost"
+              :disabled="busy.has(user.id)"
+              data-test="reset-password"
+              @click="resetPassword(user)"
+            >
+              {{ t('admin.resetPassword') }}
             </BaseButton>
           </div>
         </li>
@@ -337,6 +397,30 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   flex-basis: 100%;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.admin__temp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+}
+
+.admin__temp-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.admin__temp-password {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  user-select: all;
 }
 
 .admin__back {

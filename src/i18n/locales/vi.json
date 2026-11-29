@@ -177,7 +177,12 @@
     "usernameHint": "Mọi người tìm bạn bằng tên người dùng: chữ Latinh, chữ số và _, từ 3 đến 32 ký tự.",
     "passwordConfirmation": "Nhập lại mật khẩu",
     "passwordHint": "Tối thiểu 8 ký tự: có chữ hoa, chữ thường và chữ số.",
-    "registerAction": "Tạo tài khoản"
+    "registerAction": "Tạo tài khoản",
+    "inviteLabel": "Liên kết mời",
+    "inviteHint": "Chỉ đăng ký được qua lời mời: hãy dán liên kết bạn nhận được.",
+    "inviteBroken": "Liên kết mời này không dùng được. Hãy xin liên kết mới.",
+    "registerByInvite": "Chỉ qua lời mời",
+    "invitedBy": "{name} mời bạn"
   },
   "profile": {
     "title": "Hồ sơ",
@@ -218,7 +223,15 @@
     "bannedEmpty": "Không ai bị khóa.",
     "loadFailed": "Không tải được danh sách.",
     "changeFailed": "Không lưu được thay đổi.",
-    "toProfile": "Về hồ sơ"
+    "toProfile": "Về hồ sơ",
+    "resetPassword": "Đặt lại mật khẩu",
+    "resetConfirm": "Đặt lại mật khẩu của «{name}»? Người này sẽ bị đăng xuất trên mọi thiết bị, còn bạn nhận mật khẩu tạm thời.",
+    "tempPasswordFor": "Mật khẩu tạm thời cho «{name}»:",
+    "tempPasswordHint": "Hãy gửi cho người đó: họ đăng nhập bằng nó rồi đổi mật khẩu trong hồ sơ. Mật khẩu này sẽ không hiện lại.",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copyFailed": "Trình duyệt không cho sao chép — hãy chọn mật khẩu và sao chép thủ công.",
+    "invitedBy": "Người mời: {name}"
   },
   "calls": {
     "connection": {
@@ -415,5 +428,33 @@
     "label": "Mục",
     "calls": "Cuộc gọi",
     "profile": "Hồ sơ"
+  },
+  "app": {
+    "download": "Tải ứng dụng cho Android (phiên bản {version})"
+  },
+  "invites": {
+    "title": "Mời vào Kolyansburg",
+    "hint": "Chỉ đăng ký được qua liên kết mời. Hãy gửi nó cho người bạn muốn mời.",
+    "urlLabel": "Liên kết mời",
+    "share": "Chia sẻ",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copiedStatus": "Đã sao chép liên kết",
+    "rotate": "Liên kết mới",
+    "rotateConfirm": "Liên kết cũ sẽ không dùng được nữa. Tạo liên kết mới?",
+    "rotateFailed": "Không tạo được liên kết mới. Hãy thử lại.",
+    "loadFailed": "Không tải được liên kết mời.",
+    "copyFailed": "Trình duyệt không cho sao chép — hãy chọn liên kết và sao chép thủ công.",
+    "shareTitle": "Lời mời vào Kolyansburg",
+    "shareText": "Tham gia ứng dụng nhắn tin gia đình của chúng ta:"
+  },
+  "password": {
+    "title": "Mật khẩu",
+    "open": "Đổi mật khẩu",
+    "current": "Mật khẩu hiện tại",
+    "new": "Mật khẩu mới",
+    "hint": "Ít nhất 8 ký tự: chữ hoa, chữ thường và số. Các thiết bị khác sẽ bị đăng xuất.",
+    "save": "Lưu mật khẩu",
+    "saved": "Đã đổi mật khẩu"
   }
 }

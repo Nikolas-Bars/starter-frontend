@@ -9,7 +9,12 @@ import type { AdminUser, VpnAccess } from '@/types/api'
 import AdminView from '@/views/AdminView.vue'
 import { authTokenResponse, mockFetchOnce } from './helpers'
 
-const base: AdminUser = { ...authTokenResponse.data.user, avatar_url: null, is_banned: false }
+const base: AdminUser = {
+  ...authTokenResponse.data.user,
+  avatar_url: null,
+  is_banned: false,
+  invited_by: null,
+}
 const me: AdminUser = { ...base, id: 1, name: 'Николай', username: 'nikolay', is_root: true }
 const mama: AdminUser = { ...base, id: 2, name: 'Мама', username: 'mama', email: 'mama@mail.test' }
 const papa: AdminUser = { ...base, id: 3, name: 'Папа', username: null, email: 'papa@mail.test' }
@@ -159,6 +164,37 @@ describe('AdminView', () => {
     await flushPromises()
 
     expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('сбрасывает пароль и показывает временный один раз', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const fetchMock = mockLists([], [])
+    mockFetchOnce(200, ok(page(mama)))
+    mockFetchOnce(200, ok({ user: mama, password: 'Kx7m-Pq4t-9vWz' }))
+    const wrapper = mountView()
+    await flushPromises()
+
+    await searchFor(wrapper, 'mama')
+    await wrapper.find('[data-test="reset-password"]').trigger('click')
+    await flushPromises()
+
+    expect(call(fetchMock, 3)).toBe('POST admin/users/2/password')
+    const box = wrapper.find('[data-test="temp-password"]')
+    expect(box.text()).toContain('Временный пароль для «Мама»')
+    expect(box.text()).toContain('Kx7m-Pq4t-9vWz')
+  })
+
+  it('себе сбросить пароль нельзя — кнопки нет', async () => {
+    vi.useFakeTimers()
+    mockLists([], [])
+    mockFetchOnce(200, ok(page(me)))
+    const wrapper = mountView()
+    await flushPromises()
+
+    await searchFor(wrapper, 'nikol')
+
+    expect(wrapper.find('[data-test="reset-password"]').exists()).toBe(false)
   })
 
   it('показывает ошибку сервера', async () => {

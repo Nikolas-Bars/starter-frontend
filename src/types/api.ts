@@ -39,6 +39,42 @@ export interface AdminUser extends User {
   email: string
   /** Заблокирован: войти не может, его чаты и файлы целы */
   is_banned: boolean
+  /** По чьему приглашению зарегистрировался; null — раньше приглашений (или список его не грузит) */
+  invited_by: { id: number; name: string } | null
+}
+
+/** POST /api/admin/users/{id}/password — временный пароль есть только в этом ответе */
+export interface TemporaryPassword {
+  user: AdminUser
+  password: string
+}
+
+/** GET /api/invite-link — своя ссылка-приглашение */
+export interface InviteLink {
+  code: string
+  updated_at: string | null
+}
+
+/** GET /api/invites/{code} — кто зовёт (без входа) */
+export interface Invite {
+  code: string
+  inviter: { name: string }
+}
+
+/** /downloads/latest.json — последняя версия приложения для Android */
+export interface AppRelease {
+  versionCode: number
+  versionName: string
+  /** Относительный адрес APK на сайте */
+  url: string
+  notes?: string
+}
+
+/** PUT /api/profile/password */
+export interface ChangePasswordPayload {
+  current_password: string
+  password: string
+  password_confirmation: string
 }
 
 /** GET /api/vpn/access — кому выдан VPN (только администратору) */
@@ -278,4 +314,6 @@ export interface RegisterPayload {
   email: string
   password: string
   password_confirmation: string
+  /** Код из ссылки-приглашения: без него зарегистрироваться нельзя */
+  invite_code: string
 }
