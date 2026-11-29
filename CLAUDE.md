@@ -17,7 +17,7 @@ The product name is in `index.html` `<title>`; icons are `public/favicon.svg` (t
 - Interface language: `src/i18n/locale.ts` (`SUPPORTED_LOCALES`, a subset of the backend's
   `app.supported_locales`). Before sign-in it comes from localStorage or the browser; after it, from
   the profile (`user.locale`, applied by `useAuthStore`), changed via `usersApi.updateLocale()`.
-  `request()` sends it as `Accept-Language`. UI strings are still hard-coded Russian.
+  `request()` sends it as `Accept-Language`. UI strings go through vue-i18n (`src/i18n/locales/{ru,vi}.json`, `t()`).
 - Auto-translation: a message carries `body` (original), `body_locale` and `translations`
   (`{locale: text}`, arrives as `[]` over WebSocket when empty). Read what to show only through
   `src/utils/chatTranslation.ts` (`displayBody` / `translatedBody`, for the current locale); the bubble
@@ -74,10 +74,12 @@ The product name is in `index.html` `<title>`; icons are `public/favicon.svg` (t
   `meta.requiresRoot`; `/vpn-access` redirects): search by nick, email or name including themselves
   (`adminApi.searchUsers`), grant/revoke the app's VPN (`api/vpn.ts`), ban/unban (`api/admin.ts`; not for
   root accounts), reset a password (`adminApi.resetPassword` → the temporary password is shown once with a
-  copy button; not for yourself). Admin endpoints return `AdminUser` (email, `is_banned`, `invited_by`);
-  root's chat search also matches
-  email and shows it. A banned user's socket is closed with 4401: `App.vue` then calls `auth.expire()`
-  and goes to the login page (not for link guests), where login answers «Аккаунт заблокирован.».
+  copy button; not for root accounts). Admin endpoints return `AdminUser` (email, `is_banned`,
+  `invited_by`); root's chat search also matches email and shows it. A banned user's socket is closed with
+  4401: `App.vue` then calls `auth.expire()` and goes to the login page with `redirect` (not for link
+  guests — recognised by `guestLinkCode` or the page's `allowLinkGuest`), where login answers
+  «Аккаунт заблокирован.». `CallLinkCard` and `InviteLinkCard` load/rotate their link and render the shared
+  `ShareLinkCard` (show, share, copy, rotate).
 - Avatars: `ProfileView` uploads/removes via `usersApi.updateAvatar/deleteAvatar` (FormData);
   `BaseAvatar` shows `avatar_url` and falls back to initials.
 - Folders (`useChatFoldersStore`) are private to the user: tabs above the list, the folder menu
@@ -107,7 +109,7 @@ The product name is in `index.html` `<title>`; icons are `public/favicon.svg` (t
 - Icons: `BaseIcon` (inline SVG paths, `currentColor`); `BaseButton` accepts `icon`.
 - Mobile: page-level breakpoint `@media (max-width: 40rem)`; list rows use container queries
   (`@container (max-width: 30rem)`) to collapse buttons to icons, keeping text in `aria-label`.
-- User-facing text is Russian.
+- User-facing text lives in `src/i18n/locales/ru.json` (source) and `vi.json`; keep the keys in sync.
 
 ## Commands
 

@@ -185,16 +185,19 @@ describe('AdminView', () => {
     expect(box.text()).toContain('Kx7m-Pq4t-9vWz')
   })
 
-  it('себе сбросить пароль нельзя — кнопки нет', async () => {
+  it('себе и другому администратору — ни сброса пароля, ни блокировки', async () => {
     vi.useFakeTimers()
+    const otherRoot: AdminUser = { ...mama, id: 4, name: 'Админ 2', is_root: true }
     mockLists([], [])
-    mockFetchOnce(200, ok(page(me)))
+    mockFetchOnce(200, ok(page(me, otherRoot)))
     const wrapper = mountView()
     await flushPromises()
 
-    await searchFor(wrapper, 'nikol')
+    await searchFor(wrapper, 'a')
 
+    expect(wrapper.findAll('[data-test="search-results"] li')).toHaveLength(2)
     expect(wrapper.find('[data-test="reset-password"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="ban"]').exists()).toBe(false)
   })
 
   it('показывает ошибку сервера', async () => {
