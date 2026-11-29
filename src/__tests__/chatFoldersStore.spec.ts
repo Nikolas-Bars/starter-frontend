@@ -126,6 +126,18 @@ describe('useChatFoldersStore', () => {
     expect(store.visibleChats.map((item) => item.id)).toEqual([9, 8, 7])
   })
 
+  it('пустой чат, положенный в папку, виден в ней, но не в общем списке', async () => {
+    const store = await setup()
+    const empty: Chat = { ...chat(9, 0), last_message: null }
+    api.chats.list.mockResolvedValueOnce(page([chat(7, 1), empty]))
+    await store.select(3)
+
+    expect(store.visibleChats.map((item) => item.id)).toEqual([9, 7])
+
+    await store.select(null)
+    expect(store.visibleChats.map((item) => item.id)).toEqual([8, 7])
+  })
+
   it('кладёт чат в папку сразу и откатывает при ошибке', async () => {
     const store = await setup()
     api.folders.addChat.mockRejectedValueOnce(new Error('offline'))
