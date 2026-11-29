@@ -5,7 +5,7 @@ import { ApiError } from '@/api/http'
 import { chatFoldersApi, chatsApi } from '@/api/chats'
 import { t } from '@/i18n'
 import { useCallStore } from '@/stores/call'
-import { useChatStore } from '@/stores/chat'
+import { useChatStore, compareChats } from '@/stores/chat'
 import type { Chat, ChatFolder } from '@/types/api'
 
 /** Совпадает с лимитами бэкенда (CreateChatFolderAction, ChatFolderRequest) */
@@ -44,8 +44,12 @@ export const useChatFoldersStore = defineStore('chatFolders', () => {
     if (folder === null) {
       return chatStore.sortedChats
     }
+    // Не из sortedChats: пустой чат (без сообщений) в общий список не попадает, а в папке, куда его
+    // положили, должен быть виден
     const ids = new Set(folder.chat_ids)
-    return chatStore.sortedChats.filter((chat) => ids.has(chat.id))
+    return Object.values(chatStore.chats)
+      .filter((chat) => ids.has(chat.id))
+      .sort(compareChats)
   })
 
   const hasMoreChats = computed(() => {
