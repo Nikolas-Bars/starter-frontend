@@ -1,5 +1,5 @@
 import { http } from '@/api/http'
-import type { AdminUser, Paginated } from '@/types/api'
+import type { AdminUser, Paginated, TemporaryPassword } from '@/types/api'
 
 /** Раздел администратора. Всё — только `user.is_root`, остальным 403 */
 export const adminApi = {
@@ -15,4 +15,6 @@ export const adminApi = {
   /** Выход на всех устройствах; чаты, файлы и VPN остаются. Администратора и себя нельзя */
   ban: (userId: number) => http.put<AdminUser>(`admin/users/${userId}/ban`),
   unban: (userId: number) => http.delete<AdminUser>(`admin/users/${userId}/ban`),
+  /** Временный пароль — только в ответе; пользователь выходит на всех устройствах. Себе нельзя */
+  resetPassword: (userId: number) => http.post<TemporaryPassword>(`admin/users/${userId}/password`),
 }

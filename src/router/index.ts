@@ -67,6 +67,13 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      // Ссылка-приглашение: регистрация только по ней
+      path: '/invite/:code',
+      name: 'invite',
+      component: () => import('@/views/RegisterView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
       path: '/c/:code',
       name: 'call-link',
       component: () => import('@/views/CallLinkView.vue'),

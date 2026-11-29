@@ -20,7 +20,10 @@ function mountProfile() {
       { path: '/admin', name: 'admin', component: { template: '<div />' } },
     ],
   })
-  return mount(ProfileView, { global: { plugins: [router] } })
+  // Карточки приглашения и пароля ходят в API сами — здесь проверяем только профиль
+  return mount(ProfileView, {
+    global: { plugins: [router], stubs: { InviteLinkCard: true, ChangePasswordForm: true } },
+  })
 }
 
 describe('ProfileView: язык', () => {

@@ -1,6 +1,6 @@
 import { http } from '@/api/http'
 import type { Locale } from '@/i18n/locale'
-import type { Paginated, UpdateProfilePayload, User } from '@/types/api'
+import type { ChangePasswordPayload, Paginated, UpdateProfilePayload, User } from '@/types/api'
 
 export const usersApi = {
   /** Поиск по части ника (можно с @) */
@@ -21,4 +21,6 @@ export const usersApi = {
   deleteAvatar: () => http.delete<User>('profile/avatar'),
   /** Язык хранится в профиле; ответ уже на новом языке */
   updateLocale: (locale: Locale) => http.put<User>('profile/locale', { locale }),
+  /** Нужен текущий пароль; другие устройства выходят, это остаётся */
+  changePassword: (payload: ChangePasswordPayload) => http.put<null>('profile/password', payload),
 }
