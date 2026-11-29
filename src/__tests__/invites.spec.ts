@@ -83,6 +83,28 @@ describe('Регистрация по приглашению', () => {
     expect(body(fetchMock).invite_code).toBe('aB3dE5fG7hJ9')
   })
 
+  it('если проверка ссылки не удалась не из-за неё (сеть, лимит), код из адреса всё равно уходит', async () => {
+    mockFetchOnce(404, { status: 'error', message: 'нет', data: null, errors: {} })
+    mockFetchOnce(429, {
+      status: 'error',
+      message: 'Слишком много запросов',
+      data: null,
+      errors: {},
+    })
+    const fetchMock = mockFetchOnce(201, authTokenResponse)
+    const wrapper = await mountAt('/invite/aB3dE5fG7hJ9')
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('не работает')
+    expect(wrapper.text()).not.toContain('Ссылка-приглашение')
+
+    await fill(wrapper)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(body(fetchMock).invite_code).toBe('aB3dE5fG7hJ9')
+  })
+
   it('без ссылки просит вставить её и берёт код из вставленного адреса', async () => {
     mockFetchOnce(404, { status: 'error', message: 'нет', data: null, errors: {} })
     const fetchMock = mockFetchOnce(201, authTokenResponse)

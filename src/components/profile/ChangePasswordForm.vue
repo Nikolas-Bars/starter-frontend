@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 
 import { usersApi } from '@/api/users'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -9,8 +9,9 @@ import { useFormSubmit } from '@/composables/useFormSubmit'
 import { t } from '@/i18n'
 
 /** Смена своего пароля (в том числе временного от администратора); другие устройства выходят */
-const { loading, message, fieldError, submit } = useFormSubmit()
+const { loading, message, fieldErrors, fieldError, submit } = useFormSubmit()
 
+const section = ref<HTMLElement | null>(null)
 const open = ref(false)
 const saved = ref(false)
 const form = reactive({ current_password: '', password: '', password_confirmation: '' })
@@ -22,20 +23,37 @@ async function save(): Promise<void> {
       await usersApi.changePassword({ ...form })
     })
   ) {
-    form.current_password = ''
-    form.password = ''
-    form.password_confirmation = ''
-    open.value = false
     saved.value = true
+    void close()
   }
+}
+
+/** Фокус — в первое поле: кнопка «Сменить пароль», на которой он был, исчезает */
+async function show(): Promise<void> {
+  open.value = true
+  saved.value = false
+  await nextTick()
+  section.value?.querySelector('input')?.focus()
+}
+
+/** Набранное и ошибки не должны всплыть при следующем открытии; фокус — обратно на кнопку */
+async function close(): Promise<void> {
+  form.current_password = ''
+  form.password = ''
+  form.password_confirmation = ''
+  message.value = ''
+  fieldErrors.value = {}
+  open.value = false
+  await nextTick()
+  section.value?.querySelector('button')?.focus()
 }
 </script>
 
 <template>
-  <section class="password" aria-labelledby="password-title">
+  <section ref="section" class="password" aria-labelledby="password-title">
     <div class="password__head">
       <h2 id="password-title" class="password__title">{{ t('password.title') }}</h2>
-      <BaseButton v-if="!open" variant="ghost" @click="open = true">
+      <BaseButton v-if="!open" variant="ghost" @click="show()">
         {{ t('password.open') }}
       </BaseButton>
     </div>
@@ -69,7 +87,7 @@ async function save(): Promise<void> {
       <p class="password__hint">{{ t('password.hint') }}</p>
       <div class="password__actions">
         <BaseButton type="submit" :loading="loading">{{ t('password.save') }}</BaseButton>
-        <BaseButton variant="ghost" :disabled="loading" @click="open = false">
+        <BaseButton variant="ghost" :disabled="loading" @click="close()">
           {{ t('common.cancel') }}
         </BaseButton>
       </div>

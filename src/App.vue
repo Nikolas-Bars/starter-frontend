@@ -46,10 +46,13 @@ watch(
 watch(
   () => callStore.socketStatus,
   (status) => {
-    // Гость по ссылке живёт по короткому токену — у его страницы свой сценарий
-    if (status === 'unauthorized' && auth.token !== null && !auth.isGuest) {
+    // Гость по ссылке живёт по короткому токену — у его страницы свой сценарий. Профиль при старте
+    // может ещё не загрузиться, поэтому гостя узнаём по сохранённой ссылке и по странице
+    const isLinkGuest = auth.isGuest || auth.guestLinkCode !== null || route.meta.allowLinkGuest
+    if (status === 'unauthorized' && auth.token !== null && !isLinkGuest) {
+      const redirect = route.fullPath
       auth.expire()
-      void router.replace({ name: 'login' })
+      void router.replace({ name: 'login', query: redirect === '/' ? {} : { redirect } })
     }
   },
 )
