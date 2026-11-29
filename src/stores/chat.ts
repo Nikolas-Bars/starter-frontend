@@ -109,6 +109,11 @@ function emptyThread(): Thread {
  * Чаты и переписка. Пишем через REST, а новые сообщения и отметки «прочитано»
  * приходят по сокету звонков (useCallStore.onServerMessage).
  */
+/** Чат без сообщений (только что открыли) — сверху, остальные по последнему сообщению */
+export function compareChats(a: Chat, b: Chat): number {
+  return (b.last_message?.id ?? Infinity) - (a.last_message?.id ?? Infinity)
+}
+
 export const useChatStore = defineStore('chat', () => {
   const auth = useAuthStore()
   const callStore = useCallStore()
@@ -142,8 +147,7 @@ export const useChatStore = defineStore('chat', () => {
   const sortedChats = computed(() =>
     Object.values(chats.value)
       .filter((chat) => chat.last_message !== null || chat.id === activeChatId.value)
-      // Чат без сообщений (только что открыли) — сверху, остальные по последнему сообщению
-      .sort((a, b) => (b.last_message?.id ?? Infinity) - (a.last_message?.id ?? Infinity)),
+      .sort(compareChats),
   )
 
   const totalUnread = computed(() =>
