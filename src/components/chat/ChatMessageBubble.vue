@@ -6,6 +6,7 @@ import BaseIcon, { type IconName } from '@/components/ui/BaseIcon.vue'
 import { t } from '@/i18n'
 import { REACTIONS, type ThreadMessage } from '@/stores/chat'
 import { callTitle, isMissedCall } from '@/utils/chatCall'
+import { splitLinks } from '@/utils/chatLinks'
 import { translatedBody } from '@/utils/chatTranslation'
 import { formatDuration, formatTime } from '@/utils/format'
 
@@ -82,6 +83,8 @@ const showOriginal = ref(false)
 const text = computed(() =>
   translation.value === null || showOriginal.value ? props.message.body : translation.value,
 )
+// Ссылки в тексте — нажимаемые, открываются в новой вкладке
+const textParts = computed(() => splitLinks(text.value))
 
 const canCopy = computed(() => props.message.body !== '')
 const canForward = computed(
@@ -186,7 +189,20 @@ onBeforeUnmount(() => (menu.value = null))
             :attachments="attachments"
             :uploads="message.uploads"
           />
-          <p v-if="message.body !== ''" class="bubble__body">{{ text }}</p>
+          <p v-if="message.body !== ''" class="bubble__body">
+            <template v-for="(part, index) in textParts" :key="index">
+              <a
+                v-if="part.url"
+                class="bubble__link"
+                :href="part.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click.stop
+                >{{ part.text }}</a
+              >
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </p>
           <p v-else-if="removed" class="bubble__body bubble__body--removed">
             {{ t('chats.attachments.removed') }}
           </p>
@@ -382,6 +398,11 @@ onBeforeUnmount(() => (menu.value = null))
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.bubble__link {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .bubble__translation {
