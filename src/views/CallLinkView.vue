@@ -63,7 +63,7 @@ const showEnded = computed(() => hasCalled.value && callStore.phase === 'idle')
 
 onMounted(async () => {
   if (auth.isGuest && auth.guestLinkCode !== code.value) {
-    await auth.logout()
+    await auth.logout('guest_other_link')
   }
 
   try {

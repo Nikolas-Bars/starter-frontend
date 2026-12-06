@@ -76,7 +76,9 @@ describe('SignalingSocket', () => {
     await connect('1|secret token')
 
     expect(issueTicket).toHaveBeenCalledWith('1|secret token')
-    expect(last().url).toBe('ws://test?ticket=ticket%20for%201%7Csecret%20token')
+    expect(last().url).toMatch(
+      /^ws:\/\/test\?ticket=ticket%20for%201%7Csecret%20token&device=[\w-]{8,64}&v=[^&]+$/,
+    )
     expect(client.status).toBe('connecting')
     expect(client.send({ type: 'ping' })).toBe(false)
 

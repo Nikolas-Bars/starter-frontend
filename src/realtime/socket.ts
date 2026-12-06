@@ -1,3 +1,5 @@
+import { APP_VERSION, deviceId } from '@/journal/client'
+import { journal } from '@/journal/journal'
 import type { ClientMessage, ServerMessage } from '@/types/call'
 
 export type SocketStatus = 'idle' | 'connecting' | 'open' | 'closed' | 'unauthorized'
@@ -26,6 +28,12 @@ export interface SignalingSocketOptions {
   createSocket?: (url: string) => WebSocket
 }
 
+/** Код ответа, если билет не выдали из-за ответа сервера (ApiError), а не обрыва */
+function statusOf(reason: unknown): number | undefined {
+  const status = (reason as { status?: unknown } | null)?.status
+  return typeof status === 'number' ? status : undefined
+}
+
 export function defaultSignalingUrl(): string {
   return import.meta.env.VITE_WS_URL ?? `ws://${window.location.hostname}:8091`
 }
@@ -43,6 +51,9 @@ export class SignalingSocket {
   private currentStatus: SocketStatus = 'idle'
   /** Растёт при каждом connect/disconnect: ответ на запрос билета от прошлой сессии игнорируется */
   private session = 0
+  /** Для журнала: когда открыли текущий сокет и дошёл ли он до ready */
+  private openedAt = 0
+  private ready = false
 
   private readonly messageListeners = new Set<Listener<ServerMessage>>()
   private readonly statusListeners = new Set<Listener<SocketStatus>>()
@@ -76,6 +87,9 @@ export class SignalingSocket {
   }
 
   disconnect(): void {
+    if (this.token !== null) {
+      journal.log('ws.disconnect', { status: this.currentStatus })
+    }
     this.session += 1
     this.token = null
     this.attempt = 0
@@ -120,7 +134,16 @@ export class SignalingSocket {
     let ticket: string | null
     try {
       ticket = await this.issueTicket(token)
-    } catch {
+    } catch (reason) {
+      journal.log(
+        'ws.ticket_failed',
+        {
+          attempt: this.attempt,
+          status: statusOf(reason),
+          error: statusOf(reason) === undefined ? String(reason) : undefined,
+        },
+        'warn',
+      )
       if (session === this.session) {
         this.setStatus('closed')
         this.scheduleReconnect()
@@ -133,13 +156,22 @@ export class SignalingSocket {
     }
 
     if (ticket === null) {
+      journal.log('ws.unauthorized', { stage: 'ticket' }, 'warn')
       this.token = null
       this.setStatus('unauthorized')
       return
     }
 
-    const socket = this.createSocket(`${this.url}?ticket=${encodeURIComponent(ticket)}`)
+    // device и v — для журнала событий на сервере: какое устройство и какая версия подключились
+    const query = [
+      `ticket=${encodeURIComponent(ticket)}`,
+      `device=${encodeURIComponent(deviceId())}`,
+      `v=${encodeURIComponent(APP_VERSION)}`,
+    ].join('&')
+    const socket = this.createSocket(`${this.url}?${query}`)
     this.socket = socket
+    this.openedAt = Date.now()
+    this.ready = false
 
     socket.onmessage = (event: MessageEvent) => {
       const message = this.parse(event.data)
@@ -148,6 +180,8 @@ export class SignalingSocket {
       }
 
       if (message.type === 'ready') {
+        journal.log('ws.open', { attempt: this.attempt, ms: Date.now() - this.openedAt })
+        this.ready = true
         this.attempt = 0
         this.setStatus('open')
         this.startHeartbeat()
@@ -163,6 +197,18 @@ export class SignalingSocket {
 
       this.socket = null
       this.clearTimers()
+
+      journal.log(
+        'ws.close',
+        {
+          code: event.code,
+          reason: event.reason || undefined,
+          clean: event.wasClean,
+          was_open: this.ready,
+          after_s: Math.round((Date.now() - this.openedAt) / 1000),
+        },
+        event.code === CLOSE_NORMAL ? 'info' : 'warn',
+      )
 
       if (event.code === CLOSE_UNAUTHORIZED) {
         this.token = null
@@ -183,6 +229,7 @@ export class SignalingSocket {
     const delay =
       this.reconnectDelays[Math.min(this.attempt, this.reconnectDelays.length - 1)] ?? 1000
     this.attempt += 1
+    journal.log('ws.reconnect', { attempt: this.attempt, delay_ms: delay })
     this.reconnectTimer = setTimeout(() => void this.open(), delay)
   }
 
