@@ -43,7 +43,15 @@ function mockLists(vpn: VpnAccess[], banned: AdminUser[]) {
 function mountView() {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/profile', name: 'profile', component: { template: '<div />' } }],
+    routes: [
+      { path: '/profile', name: 'profile', component: { template: '<div />' } },
+      { path: '/admin/events', name: 'admin-events', component: { template: '<div />' } },
+      {
+        path: '/admin/users/:id/events',
+        name: 'admin-user-events',
+        component: { template: '<div />' },
+      },
+    ],
   })
   return mount(AdminView, { global: { plugins: [router] } })
 }

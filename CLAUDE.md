@@ -80,6 +80,17 @@ The product name is in `index.html` `<title>`; icons are `public/favicon.svg` (t
   guests — recognised by `guestLinkCode` or the page's `allowLinkGuest`), where login answers
   «Аккаунт заблокирован.». `CallLinkCard` and `InviteLinkCard` load/rotate their link and render the shared
   `ShareLinkCard` (show, share, copy, rotate).
+- Event journal (always on, off under Vitest): `src/journal/` — `client.ts` (`deviceId()` in localStorage,
+  `clientHeaders()`: `X-Device-Id`, `X-Client-Platform: web`, `X-App-Version` from package.json via
+  `__APP_VERSION__`; the socket URL also gets `device` and `v`), `journal.ts` (`journal.log(event, data,
+  level)`: queue ≤500 events / 300 KB in memory + per-tab localStorage, data ≤2 KB, batches of ≤200 to
+  `POST /api/client-events` by raw `fetch` every 30 s, `keepalive` on hide, on `online`, backoff on errors;
+  never throws), `lifecycle.ts` (`app.start`, `app.state`, `net.change`, `js.error`). Instrumented: every
+  `request()` and upload (`http`, path via `journalPath()` — no query, invite/call-link codes → `{code}`),
+  `SignalingSocket` (`ws.*`), `useAuthStore` (`auth.*`; `expire(reason, details)` records why), `useCallStore`
+  (`call.*`). Never log message texts, passwords, tokens, tickets, codes or emails (keys like that are also
+  redacted). Root views it at `/admin/events` and `/admin/users/:id/events` (`AdminEventLogView`,
+  `adminApi.eventLog`, one-line summaries in `utils/eventLog.ts`).
 - Avatars: `ProfileView` uploads/removes via `usersApi.updateAvatar/deleteAvatar` (FormData);
   `BaseAvatar` shows `avatar_url` and falls back to initials.
 - Folders (`useChatFoldersStore`) are private to the user: tabs above the list, the folder menu

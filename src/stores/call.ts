@@ -5,6 +5,7 @@ import { callsApi } from '@/api/calls'
 import { ApiError } from '@/api/http'
 import { MediaAccessError, usePeerConnection } from '@/composables/usePeerConnection'
 import { t } from '@/i18n'
+import { journal } from '@/journal/journal'
 import { defaultSignalingUrl, SignalingSocket, type SocketStatus } from '@/realtime/socket'
 import { useAuthStore } from '@/stores/auth'
 import { useCallSettingsStore } from '@/stores/callSettings'
@@ -128,7 +129,7 @@ export const useCallStore = defineStore('call', () => {
       return
     }
 
-    finish(t('calls.end.socketLost'))
+    finish(t('calls.end.socketLost'), `socket_${status}`)
   })
 
   /** Остальные события сокета (чаты) обрабатывают другие сторы — через onServerMessage */
@@ -140,6 +141,9 @@ export const useCallStore = defineStore('call', () => {
   })
 
   watch(peer.connectionState, (state) => {
+    if (isBusy.value) {
+      journal.log('call.peer', { state, call_id: call.value?.id ?? null })
+    }
     if (state === 'connected') {
       if (phase.value === 'connecting') {
         phase.value = 'active'
@@ -172,6 +176,28 @@ export const useCallStore = defineStore('call', () => {
       }
     })
   }
+
+  watch(phase, (next, previous) => {
+    journal.log('call.phase', {
+      from: previous,
+      to: next,
+      call_id: call.value?.id ?? null,
+      direction: direction.value,
+    })
+  })
+
+  watch(reconnecting, (value) => {
+    journal.log(
+      'call.reconnecting',
+      {
+        active: value,
+        call_id: call.value?.id ?? null,
+        socket_lost: socketLost.value,
+        media_lost: mediaLost.value,
+      },
+      value ? 'warn' : 'info',
+    )
+  })
 
   watch(missedCallIds, (ids) => localStorage.setItem(MISSED_STORAGE_KEY, JSON.stringify(ids)))
 
@@ -251,7 +277,7 @@ export const useCallStore = defineStore('call', () => {
     if (call.value === null) {
       // Сервер ещё не подтвердил вызов: отменяем локально, а пришедший call.ringing сбросим
       hungUpLocally = true
-      finish(t('calls.end.cancelled'))
+      finish(t('calls.end.cancelled'), 'cancelled_before_ring')
       return
     }
 
@@ -475,7 +501,7 @@ export const useCallStore = defineStore('call', () => {
             rememberMissed(ended.id)
           }
           call.value = ended
-          finish(endReasonText(message.data.reason, ended))
+          finish(endReasonText(message.data.reason, ended), message.data.reason)
         }
         return
       }
@@ -485,7 +511,7 @@ export const useCallStore = defineStore('call', () => {
           fail(message.data.message)
         } else if (message.data.request === 'call.resume' && socketLost.value) {
           // Пока нас не было, сервер уже завершил звонок
-          finish(t('calls.end.ended'))
+          finish(t('calls.end.ended'), 'resume_failed')
         } else {
           error.value = message.data.message
         }
@@ -560,7 +586,7 @@ export const useCallStore = defineStore('call', () => {
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null
       if (socketLost.value) {
-        finish(t('calls.end.socketLost'))
+        finish(t('calls.end.socketLost'), 'socket_lost_timeout')
       } else {
         connectionFailed()
       }
@@ -577,7 +603,7 @@ export const useCallStore = defineStore('call', () => {
   function endByMe(type: 'call.reject' | 'call.hangup', callId: number): void {
     hungUpLocally = true
     if (!socket.send({ type, data: { call_id: callId } })) {
-      finish(t('calls.end.ended'))
+      finish(t('calls.end.ended'), 'no_connection_on_hangup')
     }
   }
 
@@ -585,7 +611,7 @@ export const useCallStore = defineStore('call', () => {
     if (call.value !== null) {
       socket.send({ type: 'call.hangup', data: { call_id: call.value.id } })
     }
-    finish(t('calls.end.connectionFailed'))
+    finish(t('calls.end.connectionFailed'), 'connection_failed')
   }
 
   function rememberMissed(callId: number): void {
@@ -620,7 +646,20 @@ export const useCallStore = defineStore('call', () => {
     }
   }
 
-  function finish(message: string): void {
+  /** reason — для журнала: причина от сервера (rejected, missed…) или своя (connection_failed…) */
+  function finish(message: string, reason: string): void {
+    journal.log(
+      'call.end',
+      {
+        call_id: call.value?.id ?? null,
+        reason,
+        phase: phase.value,
+        hung_up_locally: hungUpLocally,
+        duration_s:
+          activeSince.value === null ? null : Math.round((Date.now() - activeSince.value) / 1000),
+      },
+      reason === 'connection_failed' || reason.startsWith('socket_') ? 'warn' : 'info',
+    )
     peer.close()
     clearReconnect()
     activeSince.value = null
@@ -635,6 +674,19 @@ export const useCallStore = defineStore('call', () => {
   }
 
   function fail(reason: unknown): void {
+    journal.log(
+      'call.failed',
+      {
+        phase: phase.value,
+        error:
+          reason instanceof MediaAccessError
+            ? `media_${reason.reason}`
+            : typeof reason === 'string'
+              ? reason
+              : 'unknown',
+      },
+      'warn',
+    )
     peer.close()
     resetCall()
     phase.value = 'idle'

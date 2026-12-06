@@ -51,7 +51,7 @@ watch(
     const isLinkGuest = auth.isGuest || auth.guestLinkCode !== null || route.meta.allowLinkGuest
     if (status === 'unauthorized' && auth.token !== null && !isLinkGuest) {
       const redirect = route.fullPath
-      auth.expire()
+      auth.expire('socket_unauthorized', { page: route.path })
       void router.replace({ name: 'login', query: redirect === '/' ? {} : { redirect } })
     }
   },

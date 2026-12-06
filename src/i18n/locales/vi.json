@@ -452,5 +452,135 @@
     "hint": "Ít nhất 8 ký tự: chữ hoa, chữ thường và số. Các thiết bị khác sẽ bị đăng xuất.",
     "save": "Lưu mật khẩu",
     "saved": "Đã đổi mật khẩu"
+  },
+  "eventLog": {
+    "title": "Nhật ký sự kiện",
+    "subtitleAll": "Tất cả người dùng và thiết bị, mới nhất ở trên.",
+    "subtitleUser": "{name}: máy chủ và thiết bị, mới nhất ở trên.",
+    "userFallback": "Người dùng #{id}",
+    "open": "Nhật ký",
+    "openAll": "Nhật ký sự kiện chung",
+    "back": "Về trang quản trị",
+    "devices": "Thiết bị",
+    "devicesEmpty": "Thiết bị sẽ xuất hiện khi người dùng vào từ ứng dụng hoặc trang web đã cập nhật.",
+    "allDevices": "Tất cả",
+    "lastSeen": "lần cuối {date}",
+    "source": "Nguồn",
+    "problemsOnly": "Chỉ sự cố",
+    "hideRequests": "Ẩn yêu cầu",
+    "empty": "Không có sự kiện.",
+    "loadFailed": "Không tải được nhật ký.",
+    "refresh": "Làm mới",
+    "userLink": "người dùng #{id}",
+    "fields": {
+      "device": "Thiết bị",
+      "version": "Phiên bản",
+      "ip": "IP",
+      "user": "Người dùng",
+      "token": "Token"
+    },
+    "sources": {
+      "all": "Tất cả",
+      "server": "Máy chủ",
+      "socket": "Socket",
+      "android": "Android",
+      "ios": "iOS",
+      "web": "Trang web"
+    },
+    "ms": "{n} ms",
+    "duration": {
+      "s": "{n} giây",
+      "m": "{n} phút",
+      "h": "{h} giờ {m} phút"
+    },
+    "authReason": {
+      "no_token": "không có token",
+      "malformed_token": "token hỏng",
+      "token_mismatch": "token không khớp",
+      "token_expired": "token hết hạn",
+      "user_banned": "bị chặn",
+      "token_revoked": "token bị thu hồi",
+      "token_not_found": "không tìm thấy token",
+      "unknown": "không rõ lý do"
+    },
+    "revokeReason": {
+      "logout": "đăng xuất",
+      "ban": "chặn",
+      "password_changed": "đổi mật khẩu",
+      "password_reset": "đặt lại mật khẩu"
+    },
+    "closedBy": {
+      "server": "máy chủ",
+      "client": "máy khách",
+      "network": "mạng",
+      "timeout": "hết thời gian",
+      "unknown": "không rõ"
+    },
+    "netError": {
+      "network": "mất kết nối",
+      "offline": "ngoại tuyến",
+      "aborted": "đã hủy",
+      "timeout": "hết thời gian"
+    },
+    "appState": {
+      "visible": "đang hiển thị",
+      "hidden": "thu nhỏ",
+      "active": "đang hiển thị",
+      "background": "chạy nền",
+      "inactive": "không hoạt động"
+    },
+    "restore": {
+      "ok": "đã khôi phục đăng nhập",
+      "unauthorized": "đăng nhập đã lưu bị từ chối",
+      "error": "không kiểm tra được đăng nhập"
+    },
+    "authEvent": {
+      "login": "đăng nhập",
+      "register": "đăng ký",
+      "guest_join": "vào với tư cách khách"
+    },
+    "logoutReason": {
+      "user": "nút «Đăng xuất»",
+      "guest_left_link": "khách rời trang liên kết",
+      "guest_other_link": "khách mở liên kết khác"
+    },
+    "expiredReason": {
+      "socket_unauthorized": "socket từ chối đăng nhập",
+      "http_401": "phản hồi 401"
+    },
+    "summary": {
+      "code": "mã {code}",
+      "after": "sau {duration}",
+      "notReady": "chưa kịp mở",
+      "wsConnected": "socket đã kết nối",
+      "wsAuthFailed": "socket: vé bị từ chối, mã {code}",
+      "wsClosed": "socket đã đóng: {details}",
+      "wsServerStarted": "máy chủ socket đã khởi động",
+      "wsServerStopped": "máy chủ socket đã dừng, kết nối: {count}",
+      "tokenIssued": "đã cấp token «{name}», đến {date}",
+      "tokenIssuedForever": "đã cấp token «{name}», không thời hạn",
+      "tokenRevoked": "token bị thu hồi: {reason}",
+      "appStart": "khởi động: {details}",
+      "appState": "trang: {state}",
+      "netOnline": "có mạng",
+      "netOffline": "mất mạng",
+      "netChange": "mạng",
+      "wsOpen": "socket mở sau {ms}",
+      "wsClose": "socket đã đóng: {details}",
+      "wsReconnect": "kết nối lại lần {attempt} sau {delay}",
+      "wsTicketFailed": "không cấp được vé socket: {error}",
+      "wsUnauthorized": "socket: đăng nhập bị từ chối",
+      "wsDisconnect": "ứng dụng ngắt socket",
+      "authFailed": "{action} thất bại: {status}",
+      "logout": "đăng xuất: {reason}",
+      "expired": "bị đăng xuất: {reason}",
+      "jsError": "lỗi JS: {message}",
+      "callPhase": "cuộc gọi {id}: {from} → {to}",
+      "callEnd": "cuộc gọi {id} kết thúc: {reason}",
+      "callFailed": "cuộc gọi không bắt đầu được: {error}",
+      "callPeer": "cuộc gọi {id}: kết nối {state}",
+      "callReconnecting": "cuộc gọi {id}: mất kết nối, đang chờ",
+      "callReconnected": "cuộc gọi {id}: đã kết nối lại"
+    }
   }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
 import { adminApi } from '@/api/admin'
 import { ApiError } from '@/api/http'
@@ -20,6 +20,7 @@ import { formatDateTime } from '@/utils/format'
 const SEARCH_DELAY_MS = 300
 
 const auth = useAuthStore()
+const router = useRouter()
 
 const grants = ref<VpnAccess[]>([])
 const banned = ref<AdminUser[]>([])
@@ -83,6 +84,15 @@ async function copyTempPassword(): Promise<void> {
   } catch {
     error.value = t('admin.copyFailed')
   }
+}
+
+/** Журнал событий человека и его устройств: отдельная страница, ссылкой можно поделиться */
+function openJournal(user: AdminUser): void {
+  void router.push({
+    name: 'admin-user-events',
+    params: { id: user.id },
+    query: { name: user.name },
+  })
 }
 
 function meta(user: AdminUser): string {
@@ -277,6 +287,15 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
             >
               {{ t('admin.resetPassword') }}
             </BaseButton>
+            <BaseButton
+              variant="ghost"
+              icon="clock"
+              :aria-label="`${t('eventLog.open')}: ${user.name}`"
+              data-test="journal"
+              @click="openJournal(user)"
+            >
+              {{ t('eventLog.open') }}
+            </BaseButton>
           </div>
         </li>
       </ul>
@@ -329,10 +348,16 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     </template>
 
     <template #footer>
-      <RouterLink :to="{ name: 'profile' }" class="admin__back">
-        <BaseIcon name="arrow-left" />
-        {{ t('admin.toProfile') }}
-      </RouterLink>
+      <div class="admin__footer">
+        <RouterLink :to="{ name: 'admin-events' }" class="admin__back" data-test="journal-all">
+          <BaseIcon name="clock" />
+          {{ t('eventLog.openAll') }}
+        </RouterLink>
+        <RouterLink :to="{ name: 'profile' }" class="admin__back">
+          <BaseIcon name="arrow-left" />
+          {{ t('admin.toProfile') }}
+        </RouterLink>
+      </div>
     </template>
   </BaseCard>
 </template>
@@ -446,6 +471,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   font-weight: 600;
   letter-spacing: 0.05em;
   user-select: all;
+}
+
+.admin__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .admin__back {

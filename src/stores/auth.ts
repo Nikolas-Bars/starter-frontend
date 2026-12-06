@@ -6,6 +6,7 @@ import { callLinksApi } from '@/api/callLinks'
 import { ApiError } from '@/api/http'
 import { tokenStorage } from '@/api/tokenStorage'
 import { isLocale, locale, setLocale } from '@/i18n/locale'
+import { journal, type JournalData } from '@/journal/journal'
 import type { AuthToken, LoginPayload, RegisterPayload, User } from '@/types/api'
 
 /** По какой ссылке вошёл гость: на чужой ссылке его вход не годится */
@@ -41,17 +42,34 @@ export const useAuthStore = defineStore('auth', () => {
     guestLinkCode.value = null
   }
 
+  /** Вход, регистрация, вход гостем — в журнал: успех с id пользователя, отказ с кодом ответа */
+  async function signIn(event: string, request: () => Promise<AuthToken>): Promise<void> {
+    let auth: AuthToken
+    try {
+      auth = await request()
+    } catch (error) {
+      journal.log(
+        `${event}_failed`,
+        { status: error instanceof ApiError ? error.status : null },
+        'warn',
+      )
+      throw error
+    }
+    journal.log(event, { user_id: auth.user.id })
+    applyToken(auth)
+  }
+
   async function login(payload: LoginPayload): Promise<void> {
-    applyToken(await authApi.login(payload))
+    await signIn('auth.login', () => authApi.login(payload))
   }
 
   async function register(payload: RegisterPayload): Promise<void> {
-    applyToken(await authApi.register(payload))
+    await signIn('auth.register', () => authApi.register(payload))
   }
 
   /** Вход гостем по ссылке для звонка: позвонить можно только её владельцу */
   async function joinAsGuest(code: string, name: string): Promise<void> {
-    applyToken(await callLinksApi.join(code, { name }))
+    await signIn('auth.guest_join', () => callLinksApi.join(code, { name }))
     localStorage.setItem(GUEST_LINK_KEY, code)
     guestLinkCode.value = code
   }
@@ -63,12 +81,20 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     try {
-      assignUser(await authApi.me())
+      const me = await authApi.me()
+      assignUser(me)
+      journal.log('auth.restore', { result: 'ok', user_id: me.id })
     } catch (error) {
       if (error instanceof ApiError && error.isUnauthorized) {
-        reset()
+        journal.log('auth.restore', { result: 'unauthorized' }, 'warn')
+        expire('http_401', { path: '/api/auth/me' })
         return
       }
+      journal.log(
+        'auth.restore',
+        { result: 'error', status: error instanceof ApiError ? error.status : null },
+        'warn',
+      )
       throw error
     }
   }
@@ -78,13 +104,26 @@ export const useAuthStore = defineStore('auth', () => {
     assignUser(updated)
   }
 
-  async function logout(): Promise<void> {
+  /** reason — для журнала: user (кнопка «Выйти»), guest_left_link (гость ушёл со страницы ссылки) */
+  async function logout(reason = 'user'): Promise<void> {
+    journal.log('auth.logout', { reason })
     try {
       await authApi.logout()
     } finally {
       // Даже если бэкенд недоступен, локально пользователь должен выйти
       reset()
     }
+  }
+
+  /**
+   * Сервер больше не принимает токен (заблокировали, истёк): выходим локально, без запроса.
+   * reason и details — в журнал: из-за чего выкинуло (socket_unauthorized, http_401…)
+   */
+  function expire(reason: string, details: JournalData = {}): void {
+    journal.log('auth.expired', { reason, ...details }, 'warn')
+    reset()
+    // Самое важное для разбора — отправляем сразу, не дожидаясь очередной отправки
+    void journal.flush()
   }
 
   return {
@@ -99,7 +138,6 @@ export const useAuthStore = defineStore('auth', () => {
     fetchUser,
     setUser,
     logout,
-    /** Сервер больше не принимает токен (заблокировали, истёк): выходим локально, без запроса */
-    expire: reset,
+    expire,
   }
 })

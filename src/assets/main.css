@@ -25,6 +25,8 @@
   --color-video-control-active: #f9fafb;
   --color-video-control-active-text: #111827;
   --color-warning: light-dark(#d97706, #f59e0b);
+  --color-warning-soft: light-dark(#fffbeb, rgb(245 158 11 / 0.15));
+  --color-warning-text: light-dark(#b45309, #fcd34d);
   --color-text: light-dark(#111827, #f3f4f6);
   --color-text-muted: light-dark(#6b7280, #9ca3af);
   --color-border: light-dark(#d1d5db, #374151);

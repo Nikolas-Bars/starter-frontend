@@ -452,5 +452,135 @@
     "hint": "Минимум 8 символов: заглавные и строчные буквы и цифры. Другие устройства выйдут из аккаунта.",
     "save": "Сохранить пароль",
     "saved": "Пароль изменён"
+  },
+  "eventLog": {
+    "title": "Журнал событий",
+    "subtitleAll": "Все пользователи и устройства, новые сверху.",
+    "subtitleUser": "{name}: сервер и устройства, новые сверху.",
+    "userFallback": "Пользователь #{id}",
+    "open": "Журнал",
+    "openAll": "Общий журнал событий",
+    "back": "К администрированию",
+    "devices": "Устройства",
+    "devicesEmpty": "Устройства появятся, когда человек зайдёт с обновлённого приложения или сайта.",
+    "allDevices": "Все",
+    "lastSeen": "был(а) {date}",
+    "source": "Источник",
+    "problemsOnly": "Только проблемы",
+    "hideRequests": "Без запросов",
+    "empty": "Событий нет.",
+    "loadFailed": "Не удалось загрузить журнал.",
+    "refresh": "Обновить",
+    "userLink": "пользователь #{id}",
+    "fields": {
+      "device": "Устройство",
+      "version": "Версия",
+      "ip": "IP",
+      "user": "Пользователь",
+      "token": "Токен"
+    },
+    "sources": {
+      "all": "Все",
+      "server": "Сервер",
+      "socket": "Сокет",
+      "android": "Android",
+      "ios": "iOS",
+      "web": "Сайт"
+    },
+    "ms": "{n} мс",
+    "duration": {
+      "s": "{n} с",
+      "m": "{n} мин",
+      "h": "{h} ч {m} мин"
+    },
+    "authReason": {
+      "no_token": "нет токена",
+      "malformed_token": "испорченный токен",
+      "token_mismatch": "токен не совпал",
+      "token_expired": "токен истёк",
+      "user_banned": "заблокирован",
+      "token_revoked": "токен отозван",
+      "token_not_found": "токен не найден",
+      "unknown": "причина неизвестна"
+    },
+    "revokeReason": {
+      "logout": "выход",
+      "ban": "блокировка",
+      "password_changed": "смена пароля",
+      "password_reset": "сброс пароля"
+    },
+    "closedBy": {
+      "server": "сервер",
+      "client": "клиент",
+      "network": "сеть",
+      "timeout": "таймаут",
+      "unknown": "неизвестно"
+    },
+    "netError": {
+      "network": "нет связи",
+      "offline": "офлайн",
+      "aborted": "отменён",
+      "timeout": "таймаут"
+    },
+    "appState": {
+      "visible": "на экране",
+      "hidden": "свёрнуто",
+      "active": "на экране",
+      "background": "в фоне",
+      "inactive": "неактивно"
+    },
+    "restore": {
+      "ok": "вход восстановлен",
+      "unauthorized": "сохранённый вход не принят",
+      "error": "не удалось проверить вход"
+    },
+    "authEvent": {
+      "login": "вход",
+      "register": "регистрация",
+      "guest_join": "вход гостем по ссылке"
+    },
+    "logoutReason": {
+      "user": "кнопка «Выйти»",
+      "guest_left_link": "гость ушёл со страницы ссылки",
+      "guest_other_link": "гость открыл другую ссылку"
+    },
+    "expiredReason": {
+      "socket_unauthorized": "сокет не принял вход",
+      "http_401": "ответ 401"
+    },
+    "summary": {
+      "code": "код {code}",
+      "after": "через {duration}",
+      "notReady": "не успел открыться",
+      "wsConnected": "сокет подключён",
+      "wsAuthFailed": "сокет: билет не принят, код {code}",
+      "wsClosed": "сокет закрыт: {details}",
+      "wsServerStarted": "сервер сокета запущен",
+      "wsServerStopped": "сервер сокета остановлен, соединений: {count}",
+      "tokenIssued": "выдан токен «{name}», до {date}",
+      "tokenIssuedForever": "выдан токен «{name}», бессрочно",
+      "tokenRevoked": "токен отозван: {reason}",
+      "appStart": "запуск: {details}",
+      "appState": "страница: {state}",
+      "netOnline": "сеть появилась",
+      "netOffline": "сеть пропала",
+      "netChange": "сеть",
+      "wsOpen": "сокет открыт за {ms}",
+      "wsClose": "сокет закрыт: {details}",
+      "wsReconnect": "переподключение №{attempt} через {delay}",
+      "wsTicketFailed": "не выдали билет на сокет: {error}",
+      "wsUnauthorized": "сокет: вход не принят",
+      "wsDisconnect": "сокет отключён приложением",
+      "authFailed": "{action} не удался: {status}",
+      "logout": "выход: {reason}",
+      "expired": "выкинуло из аккаунта: {reason}",
+      "jsError": "ошибка JS: {message}",
+      "callPhase": "звонок {id}: {from} → {to}",
+      "callEnd": "звонок {id} завершён: {reason}",
+      "callFailed": "звонок не начался: {error}",
+      "callPeer": "звонок {id}: соединение {state}",
+      "callReconnecting": "звонок {id}: связь пропала, ждём",
+      "callReconnected": "звонок {id}: связь вернулась"
+    }
   }
 }

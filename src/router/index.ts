@@ -47,6 +47,19 @@ const router = createRouter({
       component: () => import('@/views/AdminView.vue'),
       meta: { requiresAuth: true, requiresRoot: true },
     },
+    {
+      // Журнал событий: всех или одного пользователя (со всеми его устройствами)
+      path: '/admin/events',
+      name: 'admin-events',
+      component: () => import('@/views/AdminEventLogView.vue'),
+      meta: { requiresAuth: true, requiresRoot: true },
+    },
+    {
+      path: '/admin/users/:id(\\d+)/events',
+      name: 'admin-user-events',
+      component: () => import('@/views/AdminEventLogView.vue'),
+      meta: { requiresAuth: true, requiresRoot: true },
+    },
     { path: '/vpn-access', redirect: '/admin' },
     {
       path: '/calls',
@@ -92,7 +105,7 @@ router.beforeEach(async (to) => {
   await auth.fetchUser().catch(() => undefined)
 
   if (auth.isGuest && !to.meta.allowLinkGuest) {
-    await auth.logout()
+    await auth.logout('guest_left_link')
   }
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
