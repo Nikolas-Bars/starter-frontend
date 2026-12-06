@@ -320,3 +320,50 @@ export interface RegisterPayload {
   /** Код из ссылки-приглашения: без него зарегистрироваться нельзя */
   invite_code: string
 }
+
+/** Откуда событие журнала: сервер (запросы к API, токены), сервер сокета, приложения и сайт */
+export type EventLogSource = 'server' | 'socket' | 'android' | 'ios' | 'web'
+
+export type EventLogLevel = 'info' | 'warn' | 'error'
+
+/** Строка журнала событий (GET /api/admin/event-log) */
+export interface EventLog {
+  id: number
+  /** ISO с миллисекундами, UTC */
+  occurred_at: string
+  source: EventLogSource
+  /** http, ws.closed, auth.token_revoked, app.start, … */
+  event: string
+  level: EventLogLevel
+  user_id: number | null
+  device_id: string | null
+  token_id: number | null
+  app_version: string | null
+  ip: string | null
+  context: Record<string, unknown>
+}
+
+/** Устройство, с которого пользователь заходил в API */
+export interface EventLogDevice {
+  device_id: string
+  platform: string | null
+  app_version: string | null
+  last_seen_at: string
+}
+
+export interface EventLogPage {
+  items: EventLog[]
+  has_more: boolean
+  /** Только при фильтре по пользователю */
+  devices: EventLogDevice[]
+}
+
+export interface EventLogFilter {
+  userId?: number | null
+  deviceId?: string | null
+  source?: EventLogSource | null
+  problemsOnly?: boolean
+  hideRequests?: boolean
+  beforeId?: number | null
+  limit?: number
+}

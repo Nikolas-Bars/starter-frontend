@@ -1,7 +1,8 @@
-import { apiUrl, ApiError } from '@/api/http'
+import { apiUrl, ApiError, logRequest } from '@/api/http'
 import { tokenStorage } from '@/api/tokenStorage'
 import { t } from '@/i18n'
 import { locale } from '@/i18n/locale'
+import { clientHeaders } from '@/journal/client'
 import type { ApiResponse, ChatAttachment } from '@/types/api'
 
 export interface UploadOptions {
@@ -36,6 +37,9 @@ export function uploadAttachment(
     xhr.open('POST', apiUrl('/api/attachments'))
     xhr.setRequestHeader('Accept', 'application/json')
     xhr.setRequestHeader('Accept-Language', locale.value)
+    for (const [header, value] of Object.entries(clientHeaders())) {
+      xhr.setRequestHeader(header, value)
+    }
     const token = tokenStorage.get()
     if (token) {
       xhr.setRequestHeader('Authorization', `Bearer ${token}`)
@@ -46,7 +50,9 @@ export function uploadAttachment(
         options.onProgress?.(event.loaded / event.total)
       }
     }
+    const startedAt = performance.now()
     xhr.onload = () => {
+      logRequest('POST', 'attachments', startedAt, { status: xhr.status })
       let payload: ApiResponse<ChatAttachment> | null = null
       try {
         payload = JSON.parse(xhr.responseText) as ApiResponse<ChatAttachment>
@@ -65,8 +71,16 @@ export function uploadAttachment(
         ),
       )
     }
-    xhr.onerror = () => reject(new ApiError(t('errors.network'), 0))
-    xhr.onabort = () => reject(new ApiError(t('errors.uploadAborted'), 0))
+    xhr.onerror = () => {
+      logRequest('POST', 'attachments', startedAt, {
+        error: navigator.onLine === false ? 'offline' : 'network',
+      })
+      reject(new ApiError(t('errors.network'), 0))
+    }
+    xhr.onabort = () => {
+      logRequest('POST', 'attachments', startedAt, { error: 'aborted' })
+      reject(new ApiError(t('errors.uploadAborted'), 0))
+    }
 
     options.signal?.addEventListener('abort', () => xhr.abort(), { once: true })
     xhr.send(form)
